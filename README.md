@@ -103,6 +103,8 @@ The files in `samples/` are derived from "Emily's heartbeat" and "Emma's irregul
 - The summary's recommendations section is prompted to name specific medications and supplements so they can link to DecodeRx; it is generated text, not advice.
 - Uploaded files are saved to `uploads/` and not cleaned up, and there is no rate limiting on analysis requests.
 
+> **About this repository.** This is a public snapshot of a project I develop privately. It was published with credentials, account identifiers and private data removed, so its history starts at publication.
+
 ## Author
 
 Built by Efraim Hernandez · https://efraprojects.com
