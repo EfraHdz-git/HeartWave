@@ -1,0 +1,24 @@
+# Core data processing
+numpy==1.24.3
+scipy==1.10.1
+pandas==2.0.1
+
+# Audio processing
+librosa==0.10.0
+pydub==0.25.1
+
+# Visualization
+matplotlib==3.7.1
+seaborn==0.12.2
+
+# Web application
+Flask==2.2.3
+Werkzeug==2.2.3
+gunicorn==20.1.0
+
+# AI integration
+anthropic[bedrock]>=0.40.0
+
+# Utility
+python-dotenv==1.0.0
+requests==2.28.2

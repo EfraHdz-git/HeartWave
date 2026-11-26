@@ -1,0 +1,1163 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <base href="/heartwave/">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>HeartWave - Heart Sound Visualization</title>
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxNiIgaGVpZ2h0PSIxNiIgZmlsbD0iI2U5MWU2MyIgY2xhc3M9ImJpIGJpLWhlYXJ0LXB1bHNlLWZpbGwiIHZpZXdCb3g9IjAgMCAxNiAxNiI+DQogICAgPHBhdGggZD0iTTEuNDc1IDlDMi43MDIgMTAuODQgNC43NzkgMTIuODcxIDggMTVjMy4yMjEtMi4xMjkgNS4yOTgtNC4xNiA2LjUyNS02SDEyYS41LjUgMCAwIDEtLjQ2NC0uMzE0bC0uNDE0LTEuMjQyYS41LjUgMCAwIDEgLjEwNy0uNDk4bDEuNzc3LTIuMTMzYS41LjUgMCAwIDAtLjE1NS0uNzNsLTEuMTkzLS44MDVhLjUuNSAwIDAgMS0uMTkyLS42MjhMMTEuODEgMi40MWEuNS41IDAgMCAwLS4yNDctLjM3M0ExIDEgMCAwIDAgMTEgMkg5LjVhLjUuNSAwIDAgMC0uNS41di44ODZhLjUuNSAwIDAgMS0uMjQ0LjQyOWwtMS4wNi42NmEuNS41IDAgMCAxLS43MzItLjI1N0w2LjY0MiAyLjkzYS41LjUgMCAwIDAtLjY0LS4yODFMNC4yNTkgMy4xM2EuNS41IDAgMCAwLS4zNDcuNDc2bC4wMTIgMS4xM2EuNS41IDAgMCAxLS4yMzMuNDQ5bC0xLjEyLjY2NmEuNS41IDAgMCAxLS41OTUtLjEzN2wtLjIyNy0uMzJhLjUuNSAwIDAgMC0uNTE4LS4yMTNsLS42OTcuMTQ3QS41LjUgMCAwIDAgLjUgNS41VjZjMCAuNjM1LjI1NiAxLjMyOC43OTIgMS45OTQuMjc2LjM0My41ODEuNjgzLjkxNSAxLjAwNloiLz4NCjwvc3ZnPg==">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css">
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.132.2/build/three.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.132.2/examples/js/loaders/GLTFLoader.js"></script>
+    <style>
+        .visualization-container {
+            margin-top: 20px;
+        }
+        .results-container {
+            margin-top: 30px;
+        }
+        #heart-model-container {
+            width: 100%;
+            height: 300px;
+            margin-top: 20px;
+        }
+        .nav-tabs .nav-link.active {
+            font-weight: bold;
+            background-color: #f8f9fa;
+        }
+        .tab-content {
+            border: 1px solid #dee2e6;
+            border-top: none;
+            padding: 20px;
+            background-color: #f8f9fa;
+        }
+        
+        /* ADDED: Azure Badge Style */
+        .azure-badge {
+            display: flex;
+            align-items: center;
+            background-color: #0078d4;
+            color: white;
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 0.8rem;
+            margin-bottom: 10px;
+            width: fit-content;
+        }
+
+        .azure-badge img {
+            margin-right: 6px;
+            height: 20px;
+            width: 20px;
+            padding: 2px;
+            background: #fff;
+            border-radius: 3px;
+        }
+
+        /* ADDED: Info Panel Styles */
+        .info-button {
+            display: none !important; /* Hidden by default with !important */
+            position: fixed;
+            top: 15px;
+            left: 15px;
+            z-index: 1030;
+            width: 40px;
+            height: 40px;
+            background-color: #0dcaf0; /* Info blue color */
+            color: white;
+            border: none;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 24px;
+            font-weight: bold;
+            font-style: italic;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+            
+            /* Centering properties */
+            align-items: center;
+            justify-content: center;
+            padding: 0;
+            line-height: 1;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        /* ADDED: Close button inside info panel */
+        .info-panel-close {
+            display: none; /* Hidden by default */
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            background: none;
+            border: none;
+            font-size: 24px;
+            color: #666;
+            cursor: pointer;
+        }
+
+        .info-panel-content {
+            padding: 20px;
+        }
+
+        .info-section {
+            margin-bottom: 25px;
+        }
+
+        /* ADDED: Layout for info panel and content */
+        .main-content-wrapper {
+            display: flex;
+            flex-direction: row;
+            width: 100%;
+        }
+
+        .info-panel {
+            width: 300px;
+            background-color: #f8f9fa;
+            border-right: 1px solid #dee2e6;
+            height: 100vh;
+            position: fixed;
+            left: 0;
+            top: 0;
+            overflow-y: auto;
+            z-index: 1020;
+            padding-top: 20px;
+        }
+
+        .app-panel {
+            flex: 1;
+            margin-left: 300px;
+            padding: 0 15px;
+        }
+
+        .app-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        /* ADDED: Mobile responsive design */
+        @media (max-width: 767px) {
+            .info-button {
+                display: flex !important; /* Show on mobile with !important */
+            }
+            
+            .info-panel {
+                transform: translateX(-100%);
+                transition: transform 0.3s ease;
+                width: 100%;
+            }
+            
+            .info-panel.open {
+                transform: translateX(0);
+            }
+            
+            .info-panel-close {
+                display: block;
+            }
+            
+            .app-panel {
+                margin-left: 0;
+                width: 100%;
+                transition: margin-left 0.3s ease;
+            }
+            
+            .info-panel-title {
+                margin-left: 40px;
+                padding-right: 40px;
+            }
+            
+            /* Adjust main container padding */
+            .container {
+                padding-top: 15px !important;
+            }
+        }
+        /* Info panel removed: app panel uses the full width */
+        .app-panel { margin-left: 0 !important; width: 100% !important; }
+        .app-header h1 { margin-left: 0 !important; }
+        .summary-note { font-size: 0.8rem; color: #6c757d; margin-top: 0.5rem; }
+        .demo-samples { margin-top: 1rem; padding-top: 1rem; border-top: 1px solid #dee2e6; display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; }
+        .demo-label { font-size: 0.9rem; color: #6c757d; }
+        .sample-credit { flex-basis: 100%; font-size: 0.75rem; color: #6c757d; }
+        .sample-credit a { color: inherit; }
+    </style>
+</head>
+<body>
+    <!-- ADDED: Main content wrapper with info panel and app panel -->
+    <div class="main-content-wrapper">
+        <!-- Main App Panel -->
+        <div class="app-panel">
+            <div class="container mt-5">
+                <!-- UPDATED: Header section with Azure badge -->
+                <div class="app-header">
+                    <h1 class="text-center">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="36" height="36" fill="#e91e63" class="bi bi-heart-pulse-fill" viewBox="0 0 16 16" style="margin-right: 10px; vertical-align: -5px;">
+                            <path d="M1.475 9C2.702 10.84 4.779 12.871 8 15c3.221-2.129 5.298-4.16 6.525-6H12a.5.5 0 0 1-.464-.314l-.414-1.242a.5.5 0 0 1 .107-.498l1.777-2.133a.5.5 0 0 0-.155-.73l-1.193-.805a.5.5 0 0 1-.192-.628L11.81 2.41a.5.5 0 0 0-.247-.373A1 1 0 0 0 11 2H9.5a.5.5 0 0 0-.5.5v.886a.5.5 0 0 1-.244.429l-1.06.66a.5.5 0 0 1-.732-.257L6.642 2.93a.5.5 0 0 0-.64-.281L4.259 3.13a.5.5 0 0 0-.347.476l.012 1.13a.5.5 0 0 1-.233.449l-1.12.666a.5.5 0 0 1-.595-.137l-.227-.32a.5.5 0 0 0-.518-.213l-.697.147A.5.5 0 0 0 .5 5.5V6c0 .635.256 1.328.792 1.994.276.343.581.683.915 1.006Z"/>
+                        </svg>
+                        HeartWave - Heart Sound Analysis
+                    </h1>
+                    
+                    <!-- Azure Cloud Badge -->
+                    <div class="azure-badge">
+                        <img src="data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMTUwIiBoZWlnaHQ9IjE1MCIgdmlld0JveD0iMCAwIDk2IDk2IiB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciPgogICAgPGRlZnM+CiAgICAgICAgPGxpbmVhckdyYWRpZW50IGlkPSJlMzk5YzE5Zi1iNjhmLTQyOWQtYjE3Ni0xOGMyMTE3ZmY3M2MiIHgxPSItMTAzMi4xNzIiIHgyPSItMTA1OS4yMTMiIHkxPSIxNDUuMzEyIiB5Mj0iNjUuNDI2IiBncmFkaWVudFRyYW5zZm9ybT0ibWF0cml4KDEgMCAwIC0xIDEwNzUgMTU4KSIgZ3JhZGllbnRVbml0cz0idXNlclNwYWNlT25Vc2UiPgogICAgICAgICAgICA8c3RvcCBvZmZzZXQ9IjAiIHN0b3AtY29sb3I9IiMxMTRhOGIiLz4KICAgICAgICAgICAgPHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjMDY2OWJjIi8+CiAgICAgICAgPC9saW5lYXJHcmFkaWVudD4KICAgICAgICA8bGluZWFyR3JhZGllbnQgaWQ9ImFjMmE2ZmMyLWNhNDgtNDMyNy05YTNjLWQ0ZGNjMzI1NmUxNSIgeDE9Ii0xMDIzLjcyNSIgeDI9Ii0xMDI5Ljk4IiB5MT0iMTA4LjA4MyIgeTI9IjEwNS45NjgiIGdyYWRpZW50VHJhbnNmb3JtPSJtYXRyaXgoMSAwIDAgLTEgMTA3NSAxNTgpIiBncmFkaWVudFVuaXRzPSJ1c2VyU3BhY2VPblVzZSI+CiAgICAgICAgICAgIDxzdG9wIG9mZnNldD0iMCIgc3RvcC1vcGFjaXR5PSIuMyIvPgogICAgICAgICAgICA8c3RvcCBvZmZzZXQ9Ii4wNzEiIHN0b3Atb3BhY2l0eT0iLjIiLz4KICAgICAgICAgICAgPHN0b3Agb2Zmc2V0PSIuMzIxIiBzdG9wLW9wYWNpdHk9Ii4xIi8+CiAgICAgICAgICAgIDxzdG9wIG9mZnNldD0iLjYyMyIgc3RvcC1vcGFjaXR5PSIuMDUiLz4KICAgICAgICAgICAgPHN0b3Agb2Zmc2V0PSIxIiBzdG9wLW9wYWNpdHk9IjAiLz4KICAgICAgICA8L2xpbmVhckdyYWRpZW50PgogICAgICAgIDxsaW5lYXJHcmFkaWVudCBpZD0iYTdmZWU5NzAtYTc4NC00YmIxLWFmOGQtNjNkMThlNWY3ZGI5IiB4MT0iLTEwMjcuMTY1IiB4Mj0iLTk5Ny40ODIiIHkxPSIxNDcuNjQyIiB5Mj0iNjguNTYxIiBncmFkaWVudFRyYW5zZm9ybT0ibWF0cml4KDEgMCAwIC0xIDEwNzUgMTU4KSIgZ3JhZGllbnRVbml0cz0idXNlclNwYWNlT25Vc2UiPgogICAgICAgICAgICA8c3RvcCBvZmZzZXQ9IjAiIHN0b3AtY29sb3I9IiMzY2NiZjQiLz4KICAgICAgICAgICAgPHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjMjg5MmRmIi8+CiAgICAgICAgPC9saW5lYXJHcmFkaWVudD4KICAgIDwvZGVmcz4KICAgIDxwYXRoIGZpbGw9InVybCgjZTM5OWMxOWYtYjY4Zi00MjlkLWIxNzYtMThjMjExN2ZmNzNjKSIgZD0iTTMzLjMzOCA2LjU0NGgyNi4wMzhsLTI3LjAzIDgwLjA4N2E0LjE1MiA0LjE1MiAwIDAgMS0zLjkzMyAyLjgyNEg4LjE0OWE0LjE0NSA0LjE0NSAwIDAgMS0zLjkyOC01LjQ3TDI5LjQwNCA5LjM2OGE0LjE1MiA0LjE1MiAwIDAgMSAzLjkzNC0yLjgyNXoiLz4KICAgIDxwYXRoIGZpbGw9IiMwMDc4ZDQiIGQ9Ik03MS4xNzUgNjAuMjYxaC00MS4yOWExLjkxMSAxLjkxMSAwIDAgMC0xLjMwNSAzLjMwOWwyNi41MzIgMjQuNzY0YTQuMTcxIDQuMTcxIDAgMCAwIDIuODQ2IDEuMTIxaDIzLjM4eiIvPgogICAgPHBhdGggZmlsbD0idXJsKCNhYzJhNmZjMi1jYTQ4LTQzMjctOWEzYy1kNGRjYzMyNTZlMTUpIiBkPSJNMzMuMzM4IDYuNTQ0YTQuMTE4IDQuMTE4IDAgMCAwLTMuOTQzIDIuODc5TDQuMjUyIDgzLjkxN2E0LjE0IDQuMTQgMCAwIDAgMy45MDggNS41MzhoMjAuNzg3YTQuNDQzIDQuNDQzIDAgMCAwIDMuNDEtMi45bDUuMDE0LTE0Ljc3NyAxNy45MSAxNi43MDVhNC4yMzcgNC4yMzcgMCAwIDAgMi42NjYuOTcySDgxLjI0TDcxLjAyNCA2MC4yNjFsLTI5Ljc4MS4wMDdMNTkuNDcgNi41NDR6Ii8+CiAgICA8cGF0aCBmaWxsPSJ1cmwoI2E3ZmVlOTcwLWE3ODQtNGJiMS1hZjhkLTYzZDE4ZTVmN2RiOSkiIGQ9Ik02Ni41OTUgOS4zNjRhNC4xNDUgNC4xNDUgMCAwIDAtMy45MjgtMi44MkgzMy42NDhhNC4xNDYgNC4xNDYgMCAwIDEgMy45MjggMi44MmwyNS4xODQgNzQuNjJhNC4xNDYgNC4xNDYgMCAwIDEtMy45MjggNS40NzJoMjkuMDJhNC4xNDYgNC4xNDYgMCAwIDAgMy45MjctNS40NzJ6Ii8+Cjwvc3ZnPg==" alt="Azure" width="20" height="20">
+                        <span>Powered by Azure</span>
+                    </div>
+                </div>
+                <p class="lead text-center">Upload a heart sound recording for analysis and visualization</p>
+                
+                <div class="card mt-4">
+                    <div class="card-body">
+                        <h5 class="card-title">Upload Heart Sound</h5>
+                        <form id="upload-form">
+                            <div class="mb-3">
+                                <input class="form-control" type="file" id="formFile" accept=".wav,.mp3">
+                            </div>
+                            <button type="submit" class="btn btn-primary">Analyze</button>
+                        </form>
+                        <div class="demo-samples">
+                            <span class="demo-label">Or try a sample recording:</span>
+                            <button type="button" class="btn btn-sm btn-outline-secondary sample-btn" data-sample="normal">Normal heartbeat</button>
+                            <button type="button" class="btn btn-sm btn-outline-secondary sample-btn" data-sample="irregular">Irregular heartbeat</button>
+                            <div class="sample-credit">
+                                Samples: <a href="https://commons.wikimedia.org/wiki/File:Emily%27s_heartbeat.wav" target="_blank" rel="noopener">Emily's heartbeat</a> and
+                                <a href="https://commons.wikimedia.org/wiki/File:Emma%27s_irregular_heartbeat.wav" target="_blank" rel="noopener">Emma's irregular heartbeat</a>
+                                by EmilyHopeS, Wikimedia Commons, <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a>, trimmed to 15 seconds.
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div id="loading" class="text-center mt-4 d-none">
+                    <div class="spinner-border" role="status">
+                        <span class="visually-hidden">Loading...</span>
+                    </div>
+                    <p>Processing heart sound recording...</p>
+                </div>
+                
+                <div id="results" class="results-container d-none">
+                    <!-- 3D Heart Model Animation -->
+                    <div class="card mb-4">
+                        <div class="card-header bg-primary text-white">
+                            <h5 class="card-title mb-0">3D Heart Model</h5>
+                        </div>
+                        <div class="card-body text-center">
+                            <div id="heart-rate-display" class="mb-2 fs-4"></div>
+                            <div id="heart-model-container"></div>
+                        </div>
+                    </div>
+                    
+                    <!-- Visualizations Tabs -->
+                    <ul class="nav nav-tabs" id="visualizationTabs" role="tablist">
+                        <li class="nav-item" role="presentation">
+                            <button class="nav-link active" id="spectrogram-tab" data-bs-toggle="tab" data-bs-target="#spectrogram-pane" type="button" role="tab">Spectrogram</button>
+                        </li>
+                        <li class="nav-item" role="presentation">
+                            <button class="nav-link" id="waveform-tab" data-bs-toggle="tab" data-bs-target="#waveform-pane" type="button" role="tab">Waveform</button>
+                        </li>
+                        <li class="nav-item" role="presentation">
+                            <button class="nav-link" id="threeD-spec-tab" data-bs-toggle="tab" data-bs-target="#threeD-spec-pane" type="button" role="tab">Cardiogram</button>
+                        </li>
+                    </ul>
+                    <div class="tab-content" id="visualizationTabContent">
+                        <div class="tab-pane fade show active" id="spectrogram-pane" role="tabpanel">
+                            <img id="spectrogram" class="img-fluid" alt="Spectrogram">
+                        </div>
+                        <div class="tab-pane fade" id="waveform-pane" role="tabpanel">
+                            <img id="waveform" class="img-fluid" alt="Waveform Analysis">
+                        </div>
+                        <div class="tab-pane fade" id="threeD-spec-pane" role="tabpanel">
+                            <div id="threeD-spectrogram" style="height: 400px;"></div>
+                        </div>
+                    </div>
+                    
+                    <!-- Analysis Results -->
+                    <div class="card mt-4">
+                        <div class="card-header bg-primary text-white">
+                            <h5 class="card-title mb-0">Analysis Results</h5>
+                        </div>
+                        <div class="card-body">
+                            <div id="abnormalities-list"></div>
+                            <div class="mt-3">
+                                <h6>Clinical Interpretation</h6>
+                                <div id="clinical-summary" class="p-3 border rounded"></div>
+                                <p class="summary-note">AI-generated from an educational prototype. Not a medical device or diagnosis; consult a clinician about any heart concern.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="container mb-5">
+                <div class="tech-stack-panel">
+                    <button class="btn btn-sm btn-outline-secondary" type="button" data-bs-toggle="collapse" data-bs-target="#techStackContent" aria-expanded="false" aria-controls="techStackContent">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-code-square me-1" viewBox="0 0 16 16">
+                            <path d="M14 1a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H2a1 1 0 0 1-1-1V2a1 1 0 0 1 1-1h12zM2 0a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V2a2 2 0 0 0-2-2H2z"/>
+                            <path d="M6.854 4.646a.5.5 0 0 1 0 .708L4.207 8l2.647 2.646a.5.5 0 0 1-.708.708l-3-3a.5.5 0 0 1 0-.708l3-3a.5.5 0 0 1 .708 0zm2.292 0a.5.5 0 0 0 0 .708L11.793 8l-2.647 2.646a.5.5 0 0 0 .708.708l3-3a.5.5 0 0 0 0-.708l-3-3a.5.5 0 0 0-.708 0z"/>
+                        </svg>
+                        Tech Stack
+                    </button>
+                    
+                    <div class="collapse mt-2" id="techStackContent">
+                        <div class="card card-body tech-stack-card">
+                            <h5 class="text-center mb-3">Current PoC Implementation</h5>
+                            <div class="row">
+                                <div class="col-md-4">
+                                    <h6 class="tech-category">Backend</h6>
+                                    <ul class="tech-list">
+                                        <li><span class="tech-badge python">Python</span> Core language</li>
+                                        <li><span class="tech-badge flask">Flask</span> Web framework</li>
+                                        <li><span class="tech-badge openai">OpenAI</span> Clinical interpretation</li>
+                                    </ul>
+                                </div>
+                                <div class="col-md-4">
+                                    <h6 class="tech-category">Audio Processing</h6>
+                                    <ul class="tech-list">
+                                        <li><span class="tech-badge librosa">Librosa</span> Sound analysis</li>
+                                        <li><span class="tech-badge scipy">SciPy</span> Signal processing</li>
+                                        <li><span class="tech-badge numpy">NumPy</span> Numerical processing</li>
+                                    </ul>
+                                </div>
+                                <div class="col-md-4">
+                                    <h6 class="tech-category">Visualization</h6>
+                                    <ul class="tech-list">
+                                        <li><span class="tech-badge threejs">Three.js</span> 3D rendering</li>
+                                        <li><span class="tech-badge mpl">Matplotlib</span> Data visualization</li>
+                                        <li><span class="tech-badge bootstrap">Bootstrap</span> UI components</li>
+                                    </ul>
+                                </div>
+                            </div>
+                            
+                            <hr class="my-3">
+                            
+                            <h5 class="text-center mb-3">Future Product Evolution</h5>
+                            <div class="row">
+                                <div class="col-md-4">
+                                    <h6 class="tech-category">Machine Learning</h6>
+                                    <ul class="tech-list">
+                                        <li><span class="tech-badge tf">TensorFlow</span> Deep learning</li>
+                                        <li><span class="tech-badge pytorch">PyTorch</span> Neural networks</li>
+                                        <li><span class="tech-badge aws">AWS</span> Cloud ML infrastructure</li>
+                                    </ul>
+                                </div>
+                                <div class="col-md-4">
+                                    <h6 class="tech-category">Deployment & Scale</h6>
+                                    <ul class="tech-list">
+                                        <li><span class="tech-badge docker">Docker</span> Containerization</li>
+                                        <li><span class="tech-badge k8s">Kubernetes</span> Orchestration</li>
+                                        <li><span class="tech-badge react">React</span> Frontend framework</li>
+                                    </ul>
+                                </div>
+                                <div class="col-md-4">
+                                    <h6 class="tech-category">Medical Integration</h6>
+                                    <ul class="tech-list">
+                                        <li><span class="tech-badge fhir">FHIR</span> Healthcare standards</li>
+                                        <li><span class="tech-badge hipaa">HIPAA</span> Compliance</li>
+                                        <li><span class="tech-badge dicom">DICOM</span> Medical imaging</li>
+                                    </ul>
+                                </div>
+                            </div>
+                            
+                            <div class="mt-3 text-center small text-muted">
+                                <p class="mb-0">HeartWave transforms heart sound recordings into visual representations for improved clinical interpretation.</p>
+                                <p class="mb-0">Developed as a proof of concept for enhanced phonocardiography with 3D visualization.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+    
+
+    
+    <script>
+// 3D Heart Model and Animation
+let heartScene, heartCamera, heartRenderer, heartModel;
+let beatAnimation = null;
+let isBeating = false;
+
+function initHeartModel() {
+    console.log("Initializing heart model");
+    
+    try {
+        // Create scene
+        heartScene = new THREE.Scene();
+        console.log("Scene created");
+        
+        // Get container dimensions
+        const container = document.getElementById('heart-model-container');
+        if (!container) {
+            console.error("Heart model container not found");
+            return;
+        }
+        
+        console.log("Container found:", container.clientWidth, "x", container.clientHeight);
+        
+        // Create camera with proper aspect ratio
+        heartCamera = new THREE.PerspectiveCamera(
+            75, 
+            container.clientWidth / container.clientHeight, 
+            0.1, 
+            1000
+        );
+        heartCamera.position.z = 5;
+        console.log("Camera created");
+        
+        // Create renderer with explicit pixel ratio
+        heartRenderer = new THREE.WebGLRenderer({ antialias: true });
+        heartRenderer.setPixelRatio(window.devicePixelRatio || 1);
+        heartRenderer.setSize(container.clientWidth, container.clientHeight);
+        container.innerHTML = ''; // Clear container
+        container.appendChild(heartRenderer.domElement);
+        console.log("Renderer created and attached");
+        
+        // Add lights
+        const ambientLight = new THREE.AmbientLight(0x404040);
+        heartScene.add(ambientLight);
+        
+        const directionalLight = new THREE.DirectionalLight(0xffffff, 1);
+        directionalLight.position.set(1, 1, 1);
+        heartScene.add(directionalLight);
+        
+        // Create a better heart model
+        createHeartShape();
+        
+        // Render once immediately
+        heartRenderer.render(heartScene, heartCamera);
+        console.log("Initial render complete");
+        
+        // Handle window resize
+        window.addEventListener('resize', function() {
+            if (container.clientWidth > 0 && container.clientHeight > 0) {
+                heartCamera.aspect = container.clientWidth / container.clientHeight;
+                heartCamera.updateProjectionMatrix();
+                heartRenderer.setSize(container.clientWidth, container.clientHeight);
+            }
+        });
+        
+        // Animate
+        function animate() {
+            requestAnimationFrame(animate);
+            if (heartModel) {
+                heartModel.rotation.y += 0.01;
+            }
+            heartRenderer.render(heartScene, heartCamera);
+        }
+        animate();
+        console.log("Animation started");
+    } catch (error) {
+        console.error("Error initializing heart model:", error);
+    }
+}
+
+function createHeartShape() {
+    // Load a more realistic heart model
+    const loader = new THREE.GLTFLoader();
+    
+    // First try to load a detailed heart model
+    try {
+        // Use a placeholder until the model loads
+        const geometryPlaceholder = new THREE.SphereGeometry(2, 32, 32);
+        const materialPlaceholder = new THREE.MeshPhongMaterial({ 
+            color: 0xe91e63,
+            emissive: 0x550000,
+            emissiveIntensity: 0.2
+        });
+        heartModel = new THREE.Mesh(geometryPlaceholder, materialPlaceholder);
+        heartScene.add(heartModel);
+        
+        // Create a more anatomically correct heart using multiple shapes
+        
+        // Main heart muscle (myocardium)
+        const heartGeometry = new THREE.TorusGeometry(1.5, 1, 16, 36, Math.PI * 1.6);
+        const heartMaterial = new THREE.MeshPhongMaterial({
+            color: 0xcc3333,
+            emissive: 0x330000,
+            emissiveIntensity: 0.2,
+            specular: 0x111111,
+            shininess: 30,
+            side: THREE.DoubleSide
+        });
+        
+        const mainHeart = new THREE.Mesh(heartGeometry, heartMaterial);
+        mainHeart.rotation.x = Math.PI / 2;
+        mainHeart.rotation.z = Math.PI / 8;
+        
+        // Create atria (upper chambers)
+        const atriumGeometry1 = new THREE.SphereGeometry(0.7, 16, 16);
+        const atriumGeometry2 = new THREE.SphereGeometry(0.6, 16, 16);
+        
+        const atriumMaterial = new THREE.MeshPhongMaterial({
+            color: 0xdd3333,
+            emissive: 0x330000,
+            emissiveIntensity: 0.2,
+            specular: 0x111111,
+            shininess: 30
+        });
+        
+        const leftAtrium = new THREE.Mesh(atriumGeometry1, atriumMaterial);
+        leftAtrium.position.set(-1.3, 1.2, 0.3);
+        
+        const rightAtrium = new THREE.Mesh(atriumGeometry2, atriumMaterial);
+        rightAtrium.position.set(1.3, 1.2, 0.3);
+        
+        // Create ventricles (lower chambers)
+        const ventricleGeometry = new THREE.ConeGeometry(1.2, 2.2, 16);
+        const ventricleMaterial = new THREE.MeshPhongMaterial({
+            color: 0xbb2222,
+            emissive: 0x330000,
+            emissiveIntensity: 0.2,
+            specular: 0x111111,
+            shininess: 30
+        });
+        
+        const ventricles = new THREE.Mesh(ventricleGeometry, ventricleMaterial);
+        ventricles.position.set(0, -0.8, 0);
+        ventricles.rotation.x = Math.PI;
+        
+        // Create blood vessels
+        const arteryGeometry = new THREE.CylinderGeometry(0.2, 0.2, 1.5, 16);
+        const arteryMaterial = new THREE.MeshPhongMaterial({
+            color: 0x0066cc,
+            emissive: 0x000033,
+            emissiveIntensity: 0.2,
+            specular: 0x111111,
+            shininess: 30
+        });
+        
+        const aorta = new THREE.Mesh(arteryGeometry, arteryMaterial);
+        aorta.position.set(0, 1.8, 0);
+        aorta.rotation.z = Math.PI / 12;
+        
+        // Create a group to hold all parts
+        const heartGroup = new THREE.Group();
+        heartGroup.add(mainHeart);
+        heartGroup.add(leftAtrium);
+        heartGroup.add(rightAtrium);
+        heartGroup.add(ventricles);
+        heartGroup.add(aorta);
+        
+        // Center and position the heart group
+        heartGroup.position.set(0, 0, 0); // Move up slightly
+        
+        // Replace the placeholder with our group
+        heartScene.remove(heartModel);
+        heartModel = heartGroup;
+        heartScene.add(heartModel);
+        
+        console.log("Anatomical heart model created");
+        
+    } catch (error) {
+        console.error("Error creating anatomical heart:", error);
+        
+        // Fallback to a simple heart shape if the detailed model fails
+        const heartShape = new THREE.Shape();
+        
+        // Draw half of the heart
+        heartShape.moveTo(0, 0);
+        heartShape.bezierCurveTo(0, -0.5, -1, -1.5, -2, 0);
+        heartShape.bezierCurveTo(-3, 1.5, -1.5, 3, 0, 4);
+        
+        // Mirror to complete the heart
+        heartShape.bezierCurveTo(1.5, 3, 3, 1.5, 2, 0);
+        heartShape.bezierCurveTo(1, -1.5, 0, -0.5, 0, 0);
+        
+        // Create a 3D geometry
+        const extrudeSettings = {
+            depth: 1.5,
+            bevelEnabled: true,
+            bevelSegments: 2,
+            bevelSize: 0.3,
+            bevelThickness: 0.3
+        };
+        
+        const geometry = new THREE.ExtrudeGeometry(heartShape, extrudeSettings);
+        
+        // Create material with realistic heart color and properties
+        const material = new THREE.MeshPhongMaterial({ 
+            color: 0xe91e63,
+            emissive: 0x550000,
+            emissiveIntensity: 0.2,
+            specular: 0x111111,
+            shininess: 30
+        });
+        
+        // Create mesh
+        const simplifiedHeart = new THREE.Mesh(geometry, material);
+        
+        // Scale and position
+        simplifiedHeart.scale.set(0.7, 0.7, 0.7);
+        simplifiedHeart.rotation.z = Math.PI;
+        simplifiedHeart.position.set(0, 0.5, 0); // Move up slightly
+        
+        heartScene.remove(heartModel);
+        heartModel = simplifiedHeart;
+        heartScene.add(heartModel);
+        
+        console.log("Simplified heart model created as fallback");
+    }
+}
+
+function startHeartbeat(bpm) {
+    try {
+        if (!heartModel) {
+            console.error("Heart model not initialized");
+            return;
+        }
+        
+        if (beatAnimation) {
+            cancelAnimationFrame(beatAnimation);
+        }
+        
+        isBeating = true;
+        const beatInterval = 60000 / bpm; // Convert BPM to milliseconds
+        const beatDuration = beatInterval * 0.3; // Duration of a single beat animation
+        
+        const originalScale = heartModel.scale.clone();
+        let lastBeatTime = 0;
+        
+        function beat(timestamp) {
+            if (!isBeating) return;
+            
+            const elapsed = timestamp - lastBeatTime;
+            
+            // Start a new beat
+            if (elapsed >= beatInterval) {
+                lastBeatTime = timestamp;
+            }
+            
+            // Calculate beat phase (0-1)
+            const phase = Math.min(elapsed / beatDuration, 1);
+            
+            if (phase < 1) {
+                // Beating phase
+                const easedPhase = 1 - Math.pow(1 - phase, 3); // Ease out cubic
+                const scaleFactor = 1 + 0.15 * Math.sin(easedPhase * Math.PI);
+                
+                // Scale the heart
+                heartModel.scale.set(
+                    originalScale.x * scaleFactor,
+                    originalScale.y * scaleFactor,
+                    originalScale.z * scaleFactor
+                );
+                
+                // Pulse color intensity - works for simple models
+                if (heartModel.material && typeof heartModel.material.emissiveIntensity !== 'undefined') {
+                    heartModel.material.emissiveIntensity = 0.2 + 0.3 * Math.sin(easedPhase * Math.PI);
+                }
+                
+                // For our composite model with multiple parts
+                if (heartModel.type === "Group") {
+                    heartModel.children.forEach(part => {
+                        if (part.material && typeof part.material.emissiveIntensity !== 'undefined') {
+                            part.material.emissiveIntensity = 0.2 + 0.3 * Math.sin(easedPhase * Math.PI);
+                        }
+                    });
+                }
+            } else {
+                // Resting phase
+                heartModel.scale.copy(originalScale);
+                
+                // Reset material for simple model
+                if (heartModel.material && typeof heartModel.material.emissiveIntensity !== 'undefined') {
+                    heartModel.material.emissiveIntensity = 0.2;
+                }
+                
+                // Reset for composite model
+                if (heartModel.type === "Group") {
+                    heartModel.children.forEach(part => {
+                        if (part.material && typeof part.material.emissiveIntensity !== 'undefined') {
+                            part.material.emissiveIntensity = 0.2;
+                        }
+                    });
+                }
+            }
+            
+            beatAnimation = requestAnimationFrame(beat);
+        }
+        
+        beatAnimation = requestAnimationFrame(beat);
+    } catch (error) {
+        console.error("Error starting heartbeat:", error);
+    }
+}
+
+function stopHeartbeat() {
+    isBeating = false;
+    if (beatAnimation) {
+        cancelAnimationFrame(beatAnimation);
+        beatAnimation = null;
+    }
+    
+    // Reset heart to original state
+    if (heartModel) {
+        heartModel.scale.set(0.7, 0.7, 0.7);
+        if (heartModel.material && typeof heartModel.material.emissiveIntensity !== 'undefined') {
+            heartModel.material.emissiveIntensity = 0.2;
+        }
+    }
+}
+
+// Live Cardiogram Animation
+let cardiogramData = [];
+let cardiogramAnimationId = null;
+
+function createLiveCardiogram(audioData, peaksData, heartRate) {
+    console.log("Creating live cardiogram");
+    
+    try {
+        let container = document.getElementById('threeD-spectrogram');
+        if (!container) {
+            console.error("Cardiogram container not found");
+            return;
+        }
+        
+        console.log("Container dimensions:", container.clientWidth, "x", container.clientHeight);
+        
+        // Clear previous content
+        container.innerHTML = '';
+        
+        // Create canvas for the cardiogram
+        const canvas = document.createElement('canvas');
+        canvas.width = container.clientWidth;
+        canvas.height = 400;
+        canvas.id = 'live-cardiogram';
+        canvas.style.width = '100%';
+        canvas.style.height = '400px';
+        canvas.style.backgroundColor = '#000000';
+        canvas.style.border = '2px solid #444444';
+        canvas.style.borderRadius = '8px';
+        container.appendChild(canvas);
+        
+        // Add heart rate display
+        const heartRateDisplay = document.createElement('div');
+        heartRateDisplay.id = 'cardiogram-heart-rate';
+        heartRateDisplay.style.position = 'absolute';
+        heartRateDisplay.style.top = '10px';
+        heartRateDisplay.style.right = '20px';
+        heartRateDisplay.style.color = '#00ff00';
+        heartRateDisplay.style.fontSize = '24px';
+        heartRateDisplay.style.fontFamily = 'monospace';
+        heartRateDisplay.style.textShadow = '0 0 5px rgba(0, 255, 0, 0.7)';
+        heartRateDisplay.textContent = `${heartRate.toFixed(0)} BPM`;
+        container.style.position = 'relative';
+        container.appendChild(heartRateDisplay);
+        
+        // Prepare data for animation
+        cardiogramData = [];
+        
+        // If we have audio data, use it to create the cardiogram
+        if (audioData && audioData.length > 0) {
+            // Subsample the audio data for smoother animation
+            const subsampleFactor = Math.max(1, Math.floor(audioData.length / 1000));
+            for (let i = 0; i < audioData.length; i += subsampleFactor) {
+                cardiogramData.push(audioData[i]);
+            }
+        } else {
+            // Create a synthetic heartbeat pattern
+            const bpm = heartRate || 70;
+            const samplesPerBeat = 100;
+            const beatsToShow = 10;
+            
+            for (let beat = 0; beat < beatsToShow; beat++) {
+                // Create one heartbeat cycle
+                const beatStart = beat * samplesPerBeat;
+                
+                // Flat line before QRS complex
+                for (let i = 0; i < 20; i++) {
+                    cardiogramData.push(0);
+                }
+                
+                // QRS complex (main spike)
+                cardiogramData.push(0.1);  // Q wave
+                cardiogramData.push(1.0);  // R wave (peak)
+                cardiogramData.push(-0.2); // S wave
+                
+                // T wave (smaller bump)
+                for (let i = 0; i < 10; i++) {
+                    cardiogramData.push(0.3 * Math.sin(i/10 * Math.PI));
+                }
+                
+                // Flat line to end of beat
+                for (let i = 0; i < 65; i++) {
+                    cardiogramData.push(0);
+                }
+            }
+        }
+        
+        // Start the animation
+        animateLiveCardiogram();
+        
+        console.log("Live cardiogram initialized");
+    } catch (error) {
+        console.error("Error creating live cardiogram:", error);
+        
+        // Create a simple fallback
+        try {
+            let container = document.getElementById('threeD-spectrogram');
+            if (container) {
+                container.innerHTML = `
+                    <div class="alert alert-warning">
+                        Unable to create cardiogram visualization. Please ensure your browser supports canvas.
+                    </div>
+                    <div class="text-center">
+                        <img src="data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNTAwIiBoZWlnaHQ9IjIwMCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48cGF0aCBkPSJNIDUwLDEwMCBDIDUwLDEwMCAxMDAsMTAwIDE1MCwxMDAgUyAyMDAsMTAgMjUwLDE5MCBTIDM1MCwxMCA0MDAsMTAwIFMgNDUwLDEwMCA0NTAsMTAwIiBzdHJva2U9InJlZCIgc3Ryb2tlLXdpZHRoPSIzIiBmaWxsPSJub25lIi8+PC9zdmc+" 
+                        alt="Cardiogram Fallback" class="img-fluid mt-3">
+                    </div>
+                `;
+            }
+        } catch (e) {
+            console.error("Even fallback display failed:", e);
+        }
+    }
+}
+
+function animateLiveCardiogram() {
+    // Stop any previous animation
+    if (cardiogramAnimationId) {
+        cancelAnimationFrame(cardiogramAnimationId);
+        cardiogramAnimationId = null;
+    }
+    
+    const canvas = document.getElementById('live-cardiogram');
+    if (!canvas) return;
+    
+    const ctx = canvas.getContext('2d');
+    
+    // Animation variables
+    let position = 0;
+    const speed = 2;
+    const lineWidth = 2;
+    const gridSize = 20;
+    const gridColor = '#444444';
+    const lineColor = '#00ff00';
+    const bgColor = '#000000';
+    
+    // Draw function
+    function drawCardiogram() {
+        // Clear canvas
+        ctx.fillStyle = bgColor;
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        
+        // Draw grid
+        ctx.strokeStyle = gridColor;
+        ctx.lineWidth = 0.5;
+        
+        // Vertical grid lines
+        for (let x = 0; x < canvas.width; x += gridSize) {
+            ctx.beginPath();
+            ctx.moveTo(x, 0);
+            ctx.lineTo(x, canvas.height);
+            ctx.stroke();
+        }
+        
+        // Horizontal grid lines
+        for (let y = 0; y < canvas.height; y += gridSize) {
+            ctx.beginPath();
+            ctx.moveTo(0, y);
+            ctx.lineTo(canvas.width, y);
+            ctx.stroke();
+        }
+        
+        // Draw cardiogram line
+        ctx.strokeStyle = lineColor;
+        ctx.lineWidth = lineWidth;
+        ctx.shadowBlur = 10;
+        ctx.shadowColor = lineColor;
+        ctx.beginPath();
+        
+        const middle = canvas.height / 2;
+        const amplitude = canvas.height * 0.3;
+        
+        // Draw the visible portion of the data
+        for (let x = 0; x < canvas.width; x++) {
+            const dataIndex = (position + x) % cardiogramData.length;
+            const y = middle - cardiogramData[dataIndex] * amplitude;
+            
+            if (x === 0) {
+                ctx.moveTo(x, y);
+            } else {
+                ctx.lineTo(x, y);
+            }
+        }
+        
+        ctx.stroke();
+        ctx.shadowBlur = 0;
+        
+        // Update position for scrolling effect
+        position = (position + speed) % cardiogramData.length;
+        
+        // Continue animation
+        cardiogramAnimationId = requestAnimationFrame(drawCardiogram);
+    }
+    
+    // Start animation
+    drawCardiogram();
+}
+
+// Document ready
+$(document).ready(function() {
+    console.log("Document ready, initializing components");
+    
+    // Initialize heart model
+    setTimeout(initHeartModel, 100);  // Short delay to ensure DOM is fully loaded
+    
+    // The app is served under a path prefix (/heartwave/), so build API URLs from the page path.
+    const apiBase = window.location.pathname.replace(/\/?$/, '/');
+    let pendingSample = null;
+
+    // One-click demo: run the normal flow on a bundled sample recording.
+    $('.sample-btn').on('click', function() {
+        pendingSample = $(this).data('sample');
+        $('#upload-form').trigger('submit');
+    });
+
+    $('#upload-form').submit(function(e) {
+        e.preventDefault();
+        const sample = pendingSample;
+        pendingSample = null;
+
+        const fileInput = $('#formFile')[0];
+        if (!sample && fileInput.files.length === 0) {
+            alert('Please select a file to upload');
+            return;
+        }
+
+        const formData = new FormData();
+        if (!sample) formData.append('file', fileInput.files[0]);
+        
+        $('#loading').removeClass('d-none');
+        $('#results').addClass('d-none');
+        
+        $.ajax({
+            url: sample ? apiBase + 'analyze-sample/' + sample : apiBase + 'analyze',
+            type: 'POST',
+            data: formData,
+            contentType: false,
+            processData: false,
+            success: function(response) {
+                $('#loading').addClass('d-none');
+                $('#results').removeClass('d-none');
+                
+                // Display heart rate
+                const heartRate = parseFloat(response.heart_rate) || 70;
+                $('#heart-rate-display').html(`Detected Heart Rate: <strong>${heartRate.toFixed(1)} BPM</strong>`);
+                 
+                // Make sure the heart model container is visible and sized properly
+                 const heartContainer = document.getElementById('heart-model-container');
+                if (heartContainer) {
+                    // Force any visibility styles to ensure the container is properly sized
+                    heartContainer.style.display = 'block';
+                    heartContainer.style.height = '300px';
+                    heartContainer.style.visibility = 'visible';
+                    heartContainer.style.opacity = '1';
+                }
+
+                
+                // Start heart animation with a slight delay to ensure visibility
+                setTimeout(function() {
+                    startHeartbeat(heartRate);
+                    // Trigger resize to fix rendering issues
+                    window.dispatchEvent(new Event('resize'));
+                }, 100);
+                
+                // Display visualizations
+                if (response.visualizations.spectrogram) {
+                    $('#spectrogram').attr('src', 'data:image/png;base64,' + response.visualizations.spectrogram);
+                }
+                
+                if (response.visualizations.waveform) {
+                    $('#waveform').attr('src', 'data:image/png;base64,' + response.visualizations.waveform);
+                }
+                
+                // Debug log for data
+                console.log("Visualization data check:", 
+                    "raw_audio:", Boolean(response.visualizations.raw_audio),
+                    "time_data:", Boolean(response.visualizations.time_data), 
+                    "peaks_data:", Boolean(response.visualizations.peaks_data)
+                );
+                
+                // Create live cardiogram
+                setTimeout(function() {
+                    try {
+                        createLiveCardiogram(
+                            response.visualizations.raw_audio || [],
+                            response.visualizations.peaks_data || [],
+                            heartRate
+                        );
+                    } catch (error) {
+                        console.error("Error calling live cardiogram function:", error);
+                    }
+                }, 200);
+                
+                // Display abnormalities
+                const abnormalitiesList = $('#abnormalities-list');
+                abnormalitiesList.empty();
+                
+                if (!response.detection_results.abnormalities || 
+                    response.detection_results.abnormalities.length === 0) {
+                    abnormalitiesList.append('<div class="alert alert-success">No abnormalities detected</div>');
+                } else {
+                    abnormalitiesList.append('<div class="alert alert-warning">Potential abnormalities detected:</div>');
+                    const ul = $('<ul class="list-group"></ul>');
+                    response.detection_results.abnormalities.forEach(function(abnormality) {
+                        ul.append(`<li class="list-group-item list-group-item-warning">${abnormality}</li>`);
+                    });
+                    abnormalitiesList.append(ul);
+                }
+                
+                // Display clinical summary
+                if (response.clinical_summary) {
+                    $('#clinical-summary').html(response.clinical_summary.replace(/\n/g, '<br>'));
+                }
+            },
+            error: function(error) {
+                $('#loading').addClass('d-none');
+                alert('Error processing the audio file. Please try again.');
+                console.error(error);
+            }
+        });
+    });
+    
+    // Handle tab changes
+    $('button[data-bs-toggle="tab"]').on('shown.bs.tab', function (e) {
+        console.log("Tab changed to:", e.target.id);
+        if (e.target.id === 'threeD-spec-tab') {
+            // Refresh cardiogram display when tab is shown
+            const canvas = document.getElementById('live-cardiogram');
+            if (canvas && canvas.parentElement) {
+                canvas.width = canvas.parentElement.clientWidth;
+            }
+            
+            // Trigger resize to fix rendering
+            setTimeout(function() {
+                window.dispatchEvent(new Event('resize'));
+            }, 100);
+        }
+    });
+});
+    </script>
+
+    <style>
+    .tech-stack-panel {
+        margin-top: 30px;
+        text-align: right;
+    }
+
+    .tech-stack-card {
+        border-radius: 8px;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+        font-size: 0.9rem;
+        text-align: left;
+    }
+
+    .tech-category {
+        color: #555;
+        font-weight: 500;
+        font-size: 0.95rem;
+        margin-bottom: 8px;
+        border-bottom: 1px solid #eee;
+        padding-bottom: 4px;
+    }
+
+    .tech-list {
+        list-style: none;
+        padding-left: 0;
+        margin-bottom: 0;
+    }
+
+    .tech-list li {
+        margin-bottom: 6px;
+        display: flex;
+        align-items: center;
+    }
+
+    .tech-badge {
+        display: inline-block;
+        border-radius: 4px;
+        padding: 2px 6px;
+        margin-right: 6px;
+        font-size: 0.7rem;
+        font-weight: 600;
+        color: white;
+    }
+
+    /* Current Tech Stack */
+    .tech-badge.python {
+        background-color: #3776AB;
+    }
+
+    .tech-badge.flask {
+        background-color: #000000;
+    }
+
+    .tech-badge.openai {
+        background-color: #10a37f;
+    }
+
+    .tech-badge.librosa {
+        background-color: #E45756;
+    }
+
+    .tech-badge.scipy {
+        background-color: #8C96C6;
+    }
+
+    .tech-badge.numpy {
+        background-color: #4DABCF;
+    }
+
+    .tech-badge.threejs {
+        background-color: #049EF4;
+    }
+
+    .tech-badge.mpl {
+        background-color: #11557C;
+    }
+
+    .tech-badge.bootstrap {
+        background-color: #7952B3;
+    }
+
+    /* Future Tech Stack */
+    .tech-badge.tf {
+        background-color: #FF6F00;
+    }
+
+    .tech-badge.pytorch {
+        background-color: #EE4C2C;
+    }
+
+    .tech-badge.aws {
+        background-color: #232F3E;
+    }
+
+    .tech-badge.docker {
+        background-color: #2496ED;
+    }
+
+    .tech-badge.k8s {
+        background-color: #326CE5;
+    }
+
+    .tech-badge.react {
+        background-color: #61DAFB;
+        color: #282c34;
+    }
+
+    .tech-badge.fhir {
+        background-color: #3F6D8E;
+    }
+
+    .tech-badge.hipaa {
+        background-color: #556B2F;
+    }
+
+    .tech-badge.dicom {
+        background-color: #004F8B;
+    }
+    </style>
+</body>
+</html>
