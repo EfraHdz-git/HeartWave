@@ -4,7 +4,7 @@ Heart sound analysis in the browser: librosa signal processing, rule-based abnor
 
 ## Live demo
 
-https://api.codetrend.com/heartwave/
+https://heartwave.codetrend.com
 
 HeartWave is an educational demo. It is not a medical device, it is not validated for clinical use, and its output is not a diagnosis.
 
@@ -12,7 +12,7 @@ HeartWave is an educational demo. It is not a medical device, it is not validate
 
 Upload a phonocardiogram recording (WAV or MP3), or pick one of two bundled samples, and HeartWave estimates heart rate, checks rhythm regularity and spectral energy for patterns that resemble murmurs or arrhythmia, and renders the recording several ways: a spectrogram, an annotated waveform, a 3D cardiogram and a beating 3D heart driven by the detected BPM.
 
-The extracted metrics are then handed to Claude, which writes a short structured summary (findings, interpretation, recommendations, level of concern). Because that summary is HTML, the server does not trust it: it is reduced to a small tag allowlist with all attributes stripped, and any link the model writes is rebuilt so it can only point to the [DecodeRx](https://api.codetrend.com/decoderx/) medication lookup.
+The extracted metrics are then handed to Claude, which writes a short structured summary (findings, interpretation, recommendations, level of concern). Because that summary is HTML, the server does not trust it: it is reduced to a small tag allowlist with all attributes stripped, and any link the model writes is rebuilt so it can only point to the [DecodeRx](https://decoderx.codetrend.com) medication lookup.
 
 ## How it works
 
