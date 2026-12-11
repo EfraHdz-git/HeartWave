@@ -14,7 +14,7 @@ import anthropic
 
 MODEL = os.environ.get("HEARTWAVE_MODEL", "us.anthropic.claude-haiku-4-5-20251001-v1:0")
 REGION = os.environ.get("HEARTWAVE_AWS_REGION", "us-east-1")
-DECODERX_URL = "https://api.codetrend.com/decoderx/?search="
+DECODERX_URL = "https://decoderx.codetrend.com/?search="
 ALLOWED_TAGS = {"b", "strong", "p", "br", "ul", "li", "em"}
 
 log = logging.getLogger("heartwave.summary")
